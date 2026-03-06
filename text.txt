@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BGMI Room Master Pro</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #000; color: white; -webkit-tap-highlight-color: transparent; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        ::-webkit-scrollbar { width: 0px; }
+        .animate-pop { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [view, setView] = useState('home');
+            const [balance, setBalance] = useState(100);
+            const [user, setUser] = useState(null);
+            const [joined, setJoined] = useState([]);
+
+            const matches = [
+                { id: 1, title: "Erangel Squad War", fee: 20, prize: 500, time: "9 PM", map: "Erangel", filled: 84 },
+                { id: 2, title: "Sanhok Hotdrop", fee: 10, prize: 200, time: "10 PM", map: "Sanhok", filled: 92 }
+            ];
+
+            const joinMatch = (m) => {
+                if (!user) { setView('login'); return; }
+                if (balance < m.fee) { alert("Balance kam hai bhai!"); return; }
+                setBalance(balance - m.fee);
+                setJoined([...joined, m.id]);
+                alert("Match Joined! ID/Pass matches section mein milega.");
+            };
+
+            const Nav = () => (
+                <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 flex justify-around p-3 z-50">
+                    <button onClick={() => setView('home')} className={`flex flex-col items-center ${view==='home'?'text-yellow-500':'text-gray-500'}`}><i className="fas fa-home text-xl"></i><span className="text-[10px] font-bold mt-1">HOME</span></button>
+                    <button onClick={() => setView('matches')} className={`flex flex-col items-center ${view==='matches'?'text-yellow-500':'text-gray-500'}`}><i className="fas fa-gamepad text-xl"></i><span className="text-[10px] font-bold mt-1">MATCHES</span></button>
+                    <button onClick={() => setView('wallet')} className={`flex flex-col items-center ${view==='wallet'?'text-yellow-500':'text-gray-500'}`}><i className="fas fa-wallet text-xl"></i><span className="text-[10px] font-bold mt-1">WALLET</span></button>
+                </div>
+            );
+
+            return (
+                <div className="max-w-md mx-auto min-h-screen pb-20 relative">
+                    {/* Header */}
+                    <div className="p-4 flex justify-between items-center sticky top-0 bg-black z-40 border-b border-gray-900">
+                        <div className="flex items-center space-x-2">
+                            <div className="bg-yellow-500 text-black px-2 py-1 rounded font-black">BGMI</div>
+                            <span className="font-black italic tracking-tighter">ROOMS</span>
+                        </div>
+                        <div className="bg-gray-800 px-3 py-1 rounded-full text-xs font-bold">₹{balance}</div>
+                    </div>
+
+                    {view === 'home' && (
+                        <div className="p-4 animate-pop">
+                            <div className="bg-gradient-to-br from-yellow-500 to-yellow-700 p-6 rounded-3xl mb-6 text-black shadow-lg shadow-yellow-500/20">
+                                <h1 className="text-3xl font-black italic leading-none mb-2">WIN CASH DAILY</h1>
+                                <p className="text-xs font-bold opacity-80 mb-4 uppercase">Instant Withdrawal via UPI</p>
+                                <button onClick={()=>setView('matches')} className="bg-black text-white px-6 py-2 rounded-xl font-bold text-sm">Join Now</button>
+                            </div>
+                            <h2 className="font-black mb-4">LATEST MATCHES</h2>
+                            {matches.map(m => (
+                                <div key={m.id} className="bg-gray-900 p-4 rounded-2xl mb-4 border border-gray-800">
+                                    <div className="flex justify-between items-start mb-4">
+                                        <div>
+                                            <h3 className="font-black text-lg leading-none">{m.title}</h3>
+                                            <span className="text-[10px] text-yellow-500 font-bold uppercase tracking-widest">{m.map}</span>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-[10px] text-gray-500 font-bold">PRIZE</p>
+                                            <p className="text-green-500 font-black">₹{m.prize}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-between items-center pt-4 border-t border-gray-800">
+                                        <div>
+                                            <p className="text-[10px] text-gray-500 font-bold">ENTRY</p>
+                                            <p className="font-black">₹{m.fee}</p>
+                                        </div>
+                                        <button 
+                                            onClick={() => joinMatch(m)}
+                                            className="bg-yellow-500 text-black px-6 py-2 rounded-xl font-black text-sm"
+                                        >
+                                            {joined.includes(m.id) ? 'JOINED' : 'JOIN'}
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {view === 'wallet' && (
+                        <div className="p-4 animate-pop">
+                            <div className="bg-gray-900 p-8 rounded-[40px] text-center border border-gray-800">
+                                <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Wallet Balance</p>
+                                <h1 className="text-5xl font-black italic mb-6 text-yellow-500">₹{balance}</h1>
+                                <button onClick={()=>setBalance(balance+100)} className="w-full bg-green-600 py-4 rounded-2xl font-black text-lg shadow-lg shadow-green-600/20 active:scale-95 transition">ADD MONEY</button>
+                            </div>
+                        </div>
+                    )}
+
+                    {view === 'login' && (
+                        <div className="p-4 animate-pop pt-20">
+                            <div className="bg-gray-900 p-8 rounded-[40px] border border-gray-800">
+                                <h2 className="text-2xl font-black mb-6 text-center italic">LOGIN</h2>
+                                <input id="ph" type="number" placeholder="Mobile Number" className="w-full bg-black border border-gray-800 p-4 rounded-2xl mb-4 outline-none focus:border-yellow-500 text-white font-bold" />
+                                <button onClick={()=>{setUser(document.getElementById('ph').value); setView('home');}} className="w-full bg-yellow-500 text-black py-4 rounded-2xl font-black">CONTINUE</button>
+                            </div>
+                        </div>
+                    )}
+
+                    <Nav />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
